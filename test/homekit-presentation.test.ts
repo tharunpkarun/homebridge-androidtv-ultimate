@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyHomeKitPresentation, homeKitPresentation } from '../src/homekit/presentation';
+import { applyHomeKitPresentation, homeKitPresentation, updateHomeKitDisplayName } from '../src/homekit/presentation';
 
 const categories = {
   TELEVISION: 31,
@@ -37,4 +37,35 @@ test('HomeKit presentation marks Television as the primary service', () => {
 
   assert.equal(accessory.category, 31);
   assert.equal(primary, true);
+});
+
+test('HomeKit display names update on Homebridge 1.8 without the rename method', () => {
+  const accessory = {
+    displayName: 'Old name',
+    _associatedHAPAccessory: { displayName: 'Old name' },
+  };
+
+  updateHomeKitDisplayName(accessory, 'New name');
+
+  assert.equal(accessory.displayName, 'New name');
+  assert.equal(accessory._associatedHAPAccessory.displayName, 'New name');
+});
+
+test('HomeKit display names use the rename method when available', () => {
+  let requestedName: string | undefined;
+  const accessory = {
+    displayName: 'Old name',
+    _associatedHAPAccessory: { displayName: 'Old name' },
+    updateDisplayName(name: string) {
+      requestedName = name;
+      this.displayName = name;
+      this._associatedHAPAccessory.displayName = name;
+    },
+  };
+
+  updateHomeKitDisplayName(accessory, 'New name');
+
+  assert.equal(requestedName, 'New name');
+  assert.equal(accessory.displayName, 'New name');
+  assert.equal(accessory._associatedHAPAccessory.displayName, 'New name');
 });

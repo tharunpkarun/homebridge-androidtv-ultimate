@@ -12,7 +12,7 @@ import type { AndroidTvDeviceConfig, AndroidTvPlatformConfig, DeviceSnapshot, Le
 import { DEFAULT_DISCOVERY_INTERVAL_SECONDS, PLATFORM_NAME, PLUGIN_NAME } from './settings';
 import { DiscoveryCache } from './network/discovery-cache';
 import { InputMappingStore } from './storage/input-mapping-store';
-import { homeKitPresentation } from './homekit/presentation';
+import { homeKitPresentation, updateHomeKitDisplayName } from './homekit/presentation';
 
 export class AndroidTvPlatform implements DynamicPlatformPlugin {
   readonly Service: typeof Service;
@@ -147,7 +147,7 @@ export class AndroidTvPlatform implements DynamicPlatformPlugin {
           presentation.category as PlatformAccessory['category'],
         );
       }
-      accessory.updateDisplayName(device.name);
+      updateHomeKitDisplayName(accessory, device.name);
       accessory.category = presentation.category as PlatformAccessory['category'];
       accessory.context.deviceId = device.id;
       const credentials = await this.credentialStore.get(device.id);

@@ -48,6 +48,24 @@ export function homeKitProfileLabel(deviceType?: AndroidTvDeviceConfig['deviceTy
   return labels[deviceType ?? 'television'];
 }
 
+export function updateHomeKitDisplayName(
+  accessory: {
+    displayName: string;
+    _associatedHAPAccessory: { displayName: string };
+    updateDisplayName?: (name: string) => void;
+  },
+  name: string,
+): void {
+  if (typeof accessory.updateDisplayName === 'function') {
+    accessory.updateDisplayName(name);
+    return;
+  }
+
+  // Homebridge 1.8 stores the name in both objects but lacks the rename method.
+  accessory.displayName = name;
+  accessory._associatedHAPAccessory.displayName = name;
+}
+
 export function applyHomeKitPresentation(
   accessory: Pick<PlatformAccessory, 'category'>,
   primaryService: Pick<Service, 'setPrimaryService'>,
